@@ -1,0 +1,6 @@
+{
+  "name": "Slate",
+  "description": "A focused AI workspace for streaming chat, image analysis, structured writing and planning tools, and cloud-synced saved notes.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

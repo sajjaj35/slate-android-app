@@ -1,0 +1,27 @@
+<resources>
+    <string name="app_name">Slate</string>
+    <string name="tagline">Your focused AI workspace</string>
+    <string name="sign_in_google">Continue with Google</string>
+    <string name="sign_out">Sign out</string>
+    <string name="nav_workbench">Chat</string>
+    <string name="nav_tools">Tools</string>
+    <string name="nav_vault">Vault</string>
+    <string name="new_chat">New chat</string>
+    <string name="chat_history">History</string>
+    <string name="composer_hint">Ask, draft, analyze, or attach an image…</string>
+    <string name="attach_image">Attach image</string>
+    <string name="remove_image">Remove attached image</string>
+    <string name="send_message">Send message</string>
+    <string name="stop_generation">Stop generating</string>
+    <string name="copy">Copy</string>
+    <string name="copied">Copied to clipboard</string>
+    <string name="save_to_vault">Save</string>
+    <string name="share">Share</string>
+    <string name="run_tool">Run with AI</string>
+    <string name="new_note">New note</string>
+    <string name="delete">Delete</string>
+    <string name="edit">Edit</string>
+    <string name="pin">Pin</string>
+    <string name="unpin">Unpin</string>
+    <string name="search_vault">Search saved work…</string>
+</resources>

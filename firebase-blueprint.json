@@ -1,0 +1,130 @@
+{
+  "entities": {
+    "ChatSession": {
+      "title": "ChatSession",
+      "description": "A user-owned AI conversation session with a selected work mode.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owning user."
+        },
+        "title": {
+          "type": "string",
+          "description": "Short conversation title (1 to 120 characters)."
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["GENERAL", "WRITER", "CODER", "ANALYST", "BRAINSTORM"],
+          "description": "Selected AI persona/work mode for this session."
+        },
+        "lastMessagePreview": {
+          "type": "string",
+          "description": "Snippet of the latest message (0 to 240 characters)."
+        },
+        "messageCount": {
+          "type": "integer",
+          "description": "Number of persisted messages in this session (0 to 500)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp written with FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update timestamp written with FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "title", "mode", "lastMessagePreview", "messageCount", "createdAt", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "A single turn inside a user-owned chat session.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owning user."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["USER", "MODEL"],
+          "description": "Author role of the message."
+        },
+        "text": {
+          "type": "string",
+          "description": "Message text content (1 to 30000 characters)."
+        },
+        "hasAttachment": {
+          "type": "boolean",
+          "description": "Whether the user turn included an image attachment."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp written with FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "role", "text", "hasAttachment", "createdAt"]
+    },
+    "VaultNote": {
+      "title": "VaultNote",
+      "description": "A saved AI output or manual note stored in the user's vault.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owning user."
+        },
+        "title": {
+          "type": "string",
+          "description": "Note title (1 to 140 characters)."
+        },
+        "content": {
+          "type": "string",
+          "description": "Saved body content (1 to 30000 characters)."
+        },
+        "source": {
+          "type": "string",
+          "enum": ["CHAT", "SUMMARIZE", "REWRITE", "TASKS", "IDEAS", "CODE", "MANUAL"],
+          "description": "Origin of the saved note."
+        },
+        "pinned": {
+          "type": "boolean",
+          "description": "Whether the note is pinned to the top of the vault."
+        },
+        "tags": {
+          "type": "array",
+          "description": "Up to 8 short string labels."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp written with FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update timestamp written with FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "title", "content", "source", "pinned", "tags", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/sessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/ChatSession" },
+      "description": "User-owned AI chat sessions."
+    },
+    "/users/{userId}/sessions/{sessionId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Ordered turns inside a user-owned AI chat session."
+    },
+    "/users/{userId}/notes/{noteId}": {
+      "schema": { "$ref": "#/entities/VaultNote" },
+      "description": "User-owned saved outputs and notes in the vault."
+    }
+  }
+}
