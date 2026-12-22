@@ -12,12 +12,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import com.example.firebase.configureAppCheck
-import com.example.ui.screens.AuthScreen
 import com.example.ui.screens.SlateAppShell
 import com.example.ui.theme.SlateTheme
 import com.google.firebase.Firebase
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.auth
+import kotlinx.coroutines.tasks.await
+import androidx.compose.runtime.LaunchedEffect
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -39,6 +40,17 @@ class MainActivity : ComponentActivity() {
 private fun AppContent() {
     var currentUser by remember { mutableStateOf(Firebase.auth.currentUser) }
 
+    LaunchedEffect(Unit) {
+        val auth = Firebase.auth
+        if (auth.currentUser == null) {
+            try {
+                auth.signInAnonymously().await()
+            } catch (_: Exception) {
+                currentUser = null
+            }
+        }
+    }
+
     DisposableEffect(Unit) {
         val listener = FirebaseAuth.AuthStateListener { auth ->
             currentUser = auth.currentUser
@@ -51,19 +63,10 @@ private fun AppContent() {
 
     val user = currentUser
     if (user == null) {
-        AuthScreen(
-            onAuthSuccess = {
-                currentUser = Firebase.auth.currentUser
-            }
-        )
+        return
     } else {
         key(user.uid) {
-            SlateAppShell(
-                currentUserId = user.uid,
-                onSignedOut = {
-                    currentUser = null
-                }
-            )
+            SlateAppShell(currentUserId = user.uid)
         }
     }
 }

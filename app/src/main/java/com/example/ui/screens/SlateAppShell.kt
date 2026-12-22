@@ -22,13 +22,8 @@ import androidx.compose.material.icons.outlined.Handyman
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.rounded.Handyman
-import androidx.compose.material.icons.rounded.Logout
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -45,7 +40,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -55,7 +49,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.credentials.CredentialManager
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
@@ -67,12 +60,8 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.R
 import com.example.ai.SlateAiService
-import com.example.auth.signOut
 import com.example.data.SlateRepository
 import com.example.viewmodel.SlateViewModel
-import com.google.firebase.Firebase
-import com.google.firebase.auth.auth
-
 private const val ROUTE_WORKBENCH = "workbench"
 private const val ROUTE_TOOLS = "tools"
 private const val ROUTE_VAULT = "vault"
@@ -109,11 +98,8 @@ private val TOP_DESTINATIONS = listOf(
 @Composable
 fun SlateAppShell(
     currentUserId: String,
-    onSignedOut: () -> Unit,
 ) {
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    val credentialManager = remember(context) { CredentialManager.create(context) }
 
     val viewModel: SlateViewModel = viewModel(
         key = currentUserId,
@@ -158,12 +144,6 @@ fun SlateAppShell(
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route ?: ROUTE_WORKBENCH
 
-    val user = remember(currentUserId) { Firebase.auth.currentUser }
-    val userInitial = remember(user) {
-        (user?.displayName ?: user?.email ?: "S").firstOrNull()?.uppercaseChar()?.toString() ?: "S"
-    }
-    var accountMenuOpen by remember { mutableStateOf(false) }
-
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val useRail = maxWidth >= 600.dp
 
@@ -187,67 +167,6 @@ fun SlateAppShell(
                                     fontWeight = FontWeight.Bold
                                 ),
                             )
-                        }
-                    },
-                    actions = {
-                        Box {
-                            IconButton(
-                                onClick = { accountMenuOpen = true },
-                                modifier = Modifier.testTag("account_menu_button"),
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(32.dp)
-                                        .background(
-                                            MaterialTheme.colorScheme.primaryContainer,
-                                            CircleShape
-                                        ),
-                                    contentAlignment = Alignment.Center,
-                                ) {
-                                    Text(
-                                        text = userInitial,
-                                        style = MaterialTheme.typography.labelLarge,
-                                        color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                    )
-                                }
-                            }
-                            DropdownMenu(
-                                expanded = accountMenuOpen,
-                                onDismissRequest = { accountMenuOpen = false },
-                            ) {
-                                user?.email?.let { email ->
-                                    DropdownMenuItem(
-                                        text = {
-                                            Text(
-                                                text = email,
-                                                style = MaterialTheme.typography.bodySmall,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            )
-                                        },
-                                        onClick = {},
-                                        enabled = false,
-                                    )
-                                    HorizontalDivider()
-                                }
-                                DropdownMenuItem(
-                                    text = { Text(stringResource(R.string.sign_out)) },
-                                    leadingIcon = {
-                                        Icon(
-                                            imageVector = Icons.Rounded.Logout,
-                                            contentDescription = null,
-                                            modifier = Modifier.size(18.dp),
-                                        )
-                                    },
-                                    onClick = {
-                                        accountMenuOpen = false
-                                        signOut(
-                                            credentialManager = credentialManager,
-                                            scope = scope,
-                                            onSignOutComplete = onSignedOut,
-                                        )
-                                    },
-                                )
-                            }
                         }
                     },
                     colors = TopAppBarDefaults.topAppBarColors(
