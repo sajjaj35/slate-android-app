@@ -4,6 +4,9 @@ name: Build Android APK
 on:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -18,20 +21,22 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
-      - uses: android-actions/setup-android@v3
-
-      - name: Extract project
-        run: |
-          mkdir project
-          unzip -q *.zip -d project
-
       - name: Build APK
         run: |
-          cd project
           chmod +x gradlew
           ./gradlew assembleDebug
 
       - uses: actions/upload-artifact@v4
         with:
           name: Slate-APK
-          path: project/**/build/outputs/apk/debug/*.apk
+          path: app/build/outputs/apk/debug/*.apk
+
+      - name: Publish direct download
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          APK=app/build/outputs/apk/debug/app-debug.apk
+          gh release delete apk-latest --yes --cleanup-tag 2>/dev/null || true
+          gh release create apk-latest "$APK" \
+            --title "Slate APK (Latest)" \
+            --notes "Automatically built from the latest commit."
